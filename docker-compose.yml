@@ -1,0 +1,36 @@
+# Selenium Grid for -Dexecution=grid. Keep the image version equal to selenium-java in build.gradle.
+# Chromium instead of Chrome: its image also exists for Apple Silicon.
+services:
+  selenium-hub:
+    image: selenium/hub:4.54.0
+    ports:
+      - "4444:4444"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:4444/status | grep -q '\"ready\": true'"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  chrome:
+    image: selenium/node-chromium:4.54.0
+    shm_size: 2gb
+    depends_on:
+      - selenium-hub
+    environment:
+      SE_EVENT_BUS_HOST: selenium-hub
+      SE_NODE_MAX_SESSIONS: 2
+      SE_NODE_OVERRIDE_MAX_SESSIONS: "true"
+    ports:
+      - "7900:7900"     # watch the browser: http://localhost:7900
+
+  firefox:
+    image: selenium/node-firefox:4.54.0
+    shm_size: 2gb
+    depends_on:
+      - selenium-hub
+    environment:
+      SE_EVENT_BUS_HOST: selenium-hub
+      SE_NODE_MAX_SESSIONS: 2
+      SE_NODE_OVERRIDE_MAX_SESSIONS: "true"
+    ports:
+      - "7901:7900"     # watch the browser: http://localhost:7901
